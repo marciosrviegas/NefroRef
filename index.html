@@ -156,6 +156,14 @@
 .transversal-card p{margin:5px 0}
 .transversal-card ul{margin:6px 0 0;padding-left:19px}
 .transversal-card li{margin:4px 0}
+.transversal-subsection{border:1px solid var(--border);border-radius:10px;background:var(--surface2);overflow:hidden}
+.transversal-subsection>summary{cursor:pointer;list-style:none;padding:12px 13px;font-size:12px;font-weight:900;color:var(--text);display:flex;align-items:center;justify-content:space-between}
+.transversal-subsection>summary::-webkit-details-marker{display:none}
+.transversal-subsection>summary::after{content:'＋';font-size:15px;color:var(--muted)}
+.transversal-subsection[open]>summary::after{content:'−'}
+.transversal-subsection-body{padding:0 13px 11px;font-size:12px;line-height:1.5;color:var(--text)}
+.transversal-subsection-body ul{margin:0;padding-left:19px}
+.transversal-subsection-body li{margin:4px 0}
 .aine-card{border-color:#d6a52f;background:light-dark(#fff9e8,#302811)}
 .aine-card h3{color:light-dark(#805600,#ffd15a)}
 .nutrition-card h3{color:var(--accent)}
@@ -305,16 +313,40 @@
    <p><strong>Evitar anti-inflamatórios não esteroides (AINEs) sempre que possível.</strong></p>
    <p>Podem provocar lesão renal aguda ou agravar uma DRC preexistente, sobretudo em situações de hipovolémia, idade avançada, insuficiência cardíaca ou associação com IECA/ARA e diuréticos.</p>
   </article>
-  <article class="transversal-card nutrition-card">
-   <h3>🥗 Aconselhamento nutricional</h3>
-   <ul>
+  <details class="transversal-subsection">
+   <summary>🥗 Aconselhamento nutricional</summary>
+   <div class="transversal-subsection-body"><ul>
     <li><strong>Sal:</strong> limitar o consumo, idealmente a menos de 5 g/dia.</li>
     <li><strong>Proteínas:</strong> evitar ingestão excessiva; em adultos com DRC G3–G5, considerar cerca de 0,8 g/kg/dia, individualizando as necessidades.</li>
     <li><strong>Potássio:</strong> individualizar a ingestão de acordo com a caliemia, medicação e contexto clínico; evitar restrições indiscriminadas.</li>
     <li><strong>Fósforo:</strong> privilegiar alimentos pouco processados e limitar produtos com aditivos fosfatados, quando relevante.</li>
     <li><strong>Padrão alimentar:</strong> privilegiar alimentos de origem vegetal e minimamente processados, adaptando às necessidades nutricionais e comorbilidades.</li>
-   </ul>
-  </article>
+   </ul></div>
+  </details>
+  <details class="transversal-subsection">
+   <summary>❤️ Controlo cardiovascular</summary>
+   <div class="transversal-subsection-body"><ul>
+    <li>Otimizar o controlo da pressão arterial, individualizando os objetivos de acordo com a tolerabilidade e o contexto clínico.</li>
+    <li>Avaliar o perfil lipídico e a indicação para terapêutica com estatina, de acordo com o risco cardiovascular.</li>
+    <li>Considerar o risco cardiovascular global e abordar os fatores de risco modificáveis.</li>
+   </ul></div>
+  </details>
+  <details class="transversal-subsection">
+   <summary>🏃 Estilo de vida</summary>
+   <div class="transversal-subsection-body"><ul>
+    <li>Incentivar atividade física regular, adaptada à capacidade funcional.</li>
+    <li>Promover um peso saudável e abordar o excesso de peso ou obesidade.</li>
+    <li>Recomendar cessação tabágica.</li>
+    <li>Aconselhar moderação do consumo de álcool.</li>
+   </ul></div>
+  </details>
+  <details class="transversal-subsection">
+   <summary>💉 Prevenção e vacinação</summary>
+   <div class="transversal-subsection-body"><ul>
+    <li>Rever o estado vacinal e atualizar de acordo com as recomendações aplicáveis.</li>
+    <li>Considerar vacinação antigripal, COVID-19, antipneumocócica e hepatite B, conforme o contexto clínico e as indicações em vigor.</li>
+   </ul></div>
+  </details>
  </div>
 </details>
 <div class="hidden" aria-hidden="true"><table><tbody id="checklist"></tbody></table></div>
