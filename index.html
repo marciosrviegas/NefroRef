@@ -283,7 +283,7 @@
 <div class="actions"><button class="btn primary" onclick="calculate()">Avaliar</button><button class="btn secondary" onclick="resetForm()">Repor</button></div>
 </section>
 <section class="card">
-<div class="result-hero"><div class="result-head"><div><div class="hero-label">Classificação renal</div><div id="stage" class="stage">—</div><div id="heroSub" class="hero-sub">Introduza os dados para classificar a DRC</div><div id="classificationCaveat" class="result-caveat hidden">Classificação baseada nos valores introduzidos. Um resultado isolado não confirma DRC; é necessária evidência de persistência das alterações durante pelo menos 3 meses.</div></div><div id="riskPills" class="pillrow risk-pills"></div></div></div>
+<div class="result-hero"><div class="result-head"><div><div class="hero-label">Classificação renal</div><div id="stage" class="stage">—</div><div id="heroSub" class="hero-sub">Introduza os dados para classificar a DRC</div><div id="classificationCaveat" class="result-caveat hidden">Classificação baseada nos valores introduzidos, assumindo função renal estável. Um resultado isolado não confirma DRC; as alterações devem persistir durante pelo menos 3 meses. A classificação não deve ser interpretada em contexto de deterioração aguda da função renal.</div></div><div id="riskPills" class="pillrow risk-pills"></div></div></div>
 <div id="initialMessage" class="recommend"><h3>Introduza os dados clínicos</h3><p>Preencha os campos necessários e selecione <strong>Avaliar</strong> para obter a classificação da DRC, o KFRE e as recomendações clínicas.</p></div>
 <div id="resultsContent" class="hidden">
 <!-- Ordem dos resultados: urgência → resumo clínico → KFRE → referenciação → matriz → terapêutica → informação complementar -->
@@ -1072,7 +1072,7 @@ if(risk2!==null&&risk5!==null){
 }else{
   summary.push('<p><strong>KFRE:</strong> não calculável com os dados introduzidos; confirmar idade, sexo, TFGe e ACR.</p>');
 }
-summary.push('<p class="interpretation-note"><strong>Interpretação dos resultados:</strong> a classificação renal e as estimativas de risco baseiam-se nos valores introduzidos. A confirmação de DRC exige evidência de cronicidade (≥3 meses); a interpretação pressupõe estabilidade da função renal e não é aplicável em situações de deterioração aguda.</p>');
+summary.push('<p class="interpretation-note"><strong>Interpretação dos resultados:</strong> classificação baseada nos valores introduzidos, assumindo função renal estável. Um resultado isolado não confirma DRC; as alterações devem persistir durante pelo menos 3 meses. A classificação e a estimativa de risco não devem ser interpretadas em contexto de deterioração aguda da função renal.</p>');
 // Construir as prioridades do resumo de novo: não herdar mensagens duplicadas nem transformar manutenção em prioridade.
 const summaryPriorities=[];
 const addPriority=(x)=>{if(x&&!summaryPriorities.includes(x))summaryPriorities.push(x)};
