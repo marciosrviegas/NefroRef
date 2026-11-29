@@ -296,20 +296,17 @@
 <label><input type="checkbox">MCDT disponíveis: hemograma, urina II, RAC urinária (ou equivalente), ionograma e ecografia renal.</label>
 </div><p style="margin-top:8px">A ausência de um exame não deve atrasar uma referenciação clinicamente urgente; indicar os exames em falta e o motivo, se relevante.</p></div></details>
 </div>
-<div class="section-title hidden" id="therapyTitle">💊 Otimização terapêutica</div>
+<div class="section-title hidden" id="therapyTitle">💊 Otimização terapêutica nefrocardiorrenal</div>
 <div id="urgent" class="alert hidden"></div>
 <div id="recommendations"></div>
 <details id="transversalGuidance" class="transversal-guidance" open>
  <summary>📘 Revisão terapêutica e abordagem transversal</summary>
  <div class="transversal-guidance-body">
-  <article id="transversalReviewCard" class="transversal-card hidden">
-   <h3>💊 Revisão terapêutica global</h3>
-   <p>A abordagem da DRC deve incluir uma revisão periódica da terapêutica e a otimização individualizada dos principais fatores de risco e medidas de proteção renal e cardiovascular.</p>
-  </article>
+  <p class="transversal-intro"><strong>💊 Revisão terapêutica global</strong><br>A abordagem da DRC deve incluir uma revisão periódica da terapêutica e a otimização individualizada dos principais fatores de risco e medidas de proteção renal e cardiovascular.</p>
   <article class="transversal-card">
    <h3>💊 Revisão farmacológica</h3>
    <ul>
-    <li><strong>AINEs:</strong> evitar anti-inflamatórios não esteroides sempre que possível. Podem provocar lesão renal aguda ou agravar uma DRC preexistente, sobretudo em situações de hipovolémia, idade avançada, insuficiência cardíaca ou associação com IECA/ARA e diuréticos.</li>
+    <li><strong>AINEs:</strong> evitar anti-inflamatórios não esteroides sempre que possível. Podem provocar lesão renal aguda ou agravar uma DRC preexistente, sobretudo em situações de hipovolémia, idade avançada, insuficiência cardíaca ou associação com IECA/ARA e diuréticos. Perante agravamento da função renal, pesquisar sempre o consumo de AINEs como possível fator causal.</li>
     <li>Rever a necessidade de ajuste posológico à TFGe e evitar outros fármacos potencialmente nefrotóxicos, sempre que possível.</li>
    </ul>
   </article>
@@ -1015,7 +1012,7 @@ if(!statin){
 }else if(age>=50&&hasCkdPattern){
  rec.push({c:'green',t:'Estatina · manter, se tolerada',p:'Em adultos ≥50 anos com DRC, manter se tolerada. Em idade muito avançada, fragilidade, prognóstico limitado ou elevada carga de comorbilidade, reavaliar periodicamente a adequação.'});
 }
-get('transversalReviewCard').classList.toggle('hidden',!(ascvd||dm1||dm2||egfr<60));
+
 if(!kKnown)rec.push({c:'amber',t:'Potássio · dado em falta',p:'O potássio não foi introduzido. A classificação da DRC, o KFRE e a avaliação de referenciação podem ser apresentados, mas as recomendações que dependem da segurança do potássio ficam incompletas. Confirmar K+ recente antes de iniciar ou titular IECA/ARA ou finerenona e antes de concluir a avaliação de risco de hipercaliemia.'});
 if(kKnown&&k>=5.5)rec.push({c:'amber',t:'Hipercaliemia · abordagem',p:'Confirmar o resultado e excluir pseudohipercaliemia quando apropriado. Rever e corrigir fatores precipitantes, incluindo fármacos, suplementos e fontes dietéticas relevantes. Conforme a gravidade e o contexto clínico, considerar diurético quando apropriado, bicarbonato na presença de acidose metabólica e quelantes de potássio, nomeadamente patirómero ou ciclosilicato de zircónio; resinas de troca iónica clássicas podem ser consideradas em situações selecionadas. Reavaliar o K+ após as medidas instituídas. Sempre que possível, privilegiar estratégias que permitam preservar terapêuticas cardiorrenais benéficas, evitando a suspensão automática do IECA/ARA II. Na hipercaliemia grave, sintomática ou com alterações eletrocardiográficas, é necessária avaliação e tratamento urgentes.'});
 if(kKnown&&k<3.5&&k>=3.0)rec.push({c:'amber',t:'Hipocaliemia ligeira · corrigir e monitorizar',p:'K+ 3,0–3,4 mmol/L: confirmar o resultado e avaliar sintomas, tendência, perdas gastrointestinais, diuréticos/laxantes, magnésio e outras causas. Corrigir a causa e ponderar suplementação oral conforme o contexto clínico e a função renal. Repetir a caliemia em prazo adequado. Se sintomática ou com alterações de gravidade no ECG, proceder a avaliação urgente.'});
