@@ -62,8 +62,13 @@
 .scope-modal-takeaway li{font-size:12px;line-height:1.5;margin:6px 0;display:flex;gap:8px}
 .scope-modal-takeaway li::before{content:'✓';color:var(--green);font-weight:900}
 @media(max-width:650px){
- .scope-notice{flex-wrap:wrap;padding:11px}
- .scope-notice-actions{margin-left:40px}
+ .scope-notice{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:7px 9px;padding:12px;margin-bottom:12px}
+ .scope-notice-icon{grid-column:1;grid-row:1;font-size:20px;align-self:start;padding-top:1px}
+ .scope-notice-main{display:contents}
+ .scope-notice h2{grid-column:2;grid-row:1;font-size:13px;line-height:1.25;margin:0;align-self:center}
+ .scope-notice-actions{grid-column:3;grid-row:1;margin:0;align-self:center}
+ .scope-detail-button{padding:7px 9px;font-size:10.5px}
+ .scope-notice p{grid-column:1/-1;grid-row:2;font-size:11.5px;line-height:1.4;margin:0}
  .scope-modal{padding:9px}
  .scope-modal-dialog{padding:14px;max-height:calc(100vh - 18px)}
  .scope-modal-header h2{font-size:16px}
@@ -179,7 +184,7 @@
  <div class="scope-notice-icon" aria-hidden="true">⚠</div>
  <div class="scope-notice-main">
   <h2 id="scopeNoticeTitle">Âmbito de utilização e limitações</h2>
-  <p><strong>Valores isolados de creatinina ou da taxa de filtração glomerular estimada (TFGe) não permitem estabelecer o diagnóstico de doença renal crónica (DRC).</strong> Na ausência de evidência de cronicidade (≥3 meses), deve considerar-se a possibilidade de deterioração aguda da função renal. A classificação G/A e as orientações terapêuticas disponibilizadas pela Drive CKD partem do pressuposto de que o doente apresenta DRC estabelecida e pressupõem um contexto de estabilidade clínica e funcional. Qualquer deterioração aguda deverá ser valorizada no âmbito da avaliação médica.</p>
+  <p><strong>Um valor isolado de creatinina ou TFGe não confirma DRC.</strong> A classificação G/A e as recomendações pressupõem DRC estabelecida e função renal estável. Perante deterioração aguda, é necessária avaliação clínica.</p>
  </div>
  <div class="scope-notice-actions"><button type="button" class="scope-detail-button" id="openScopeDetails" aria-haspopup="dialog" aria-controls="scopeDetailsModal">Ver detalhes⌄</button></div>
 </div>
