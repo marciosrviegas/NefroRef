@@ -262,7 +262,7 @@
 <!-- Ordem dos resultados: urgência → resumo clínico → KFRE → referenciação → matriz → terapêutica → informação complementar -->
 <div id="emergencyTop" class="hidden"></div>
 <div id="summarySection" class="hidden"><div class="section-title">🩺 Resumo clínico</div><div id="clinicalSummary" class="summary-card"></div></div>
-<div class="section-title">🩺 Risco de falência renal · KFRE</div><div id="kfre" class="recommend"></div>
+<div id="kfreTitle" class="section-title">🩺 Risco de falência renal · KFRE</div><div id="kfre" class="recommend"></div>
 <div id="referralSection" class="hidden"><div id="referralTitle" class="section-title">🩺 Referenciação segundo critérios do Serviço de Nefrologia da ULS Arrábida</div><div id="referral" class="recommend"></div><details class="referral-matrix-wrap"><summary>📊 Consultar matriz de referenciação do Serviço</summary><div id="referralMatrixView" class="referral-matrix-inner"></div></details>
 </div>
 <div class="section-title hidden" id="therapyTitle">💊 Otimização terapêutica</div>
@@ -763,6 +763,7 @@ function handleUrgentCriteriaChange(){
 }
 
 function applyManualUrgentCriteria(){
+  // Unifica os critérios da secção de avaliação urgente e os critérios urgentes de 'Outros critérios de referenciação'.
   const selected=[
     ['manualUrgentUremic','Sintomatologia urémica relevante em doente com DRC conhecida'],
     ['manualUrgentFluid','Sobrecarga hídrica clinicamente significativa'],
@@ -772,12 +773,14 @@ function applyManualUrgentCriteria(){
     ['manualUrgentStone','Litíase renal obstrutiva'],
     ['manualUrgentHTN','Hipertensão arterial maligna']
   ].filter(([id])=>get(id)?.checked).map(([,label])=>label);
-  if(!selected.length)return;
-  const existing=currentReferralDecision?.emergencyCriteria?.map(x=>x.label)||[];
+  const referralUrgent=currentReferralDecision?.emergencyCriteria?.map(x=>x.label)||[];
+  const allSelected=[...new Set([...selected,...referralUrgent])];
+  if(!allSelected.length)return;
+  const existing=[];
   const kRaw=get('k').value.trim(),k=kRaw===''?NaN:Number(kRaw);
   if(Number.isFinite(k)&&k>=6.5)existing.push('Hipercaliemia grave (K ≥6,5 mmol/L)');
   if(Number.isFinite(k)&&k<2.5)existing.push('Hipocaliemia grave (K <2,5 mmol/L)');
-  const reasons=[...new Set([...selected,...existing])];
+  const reasons=[...new Set([...allSelected,...existing])];
   const top=get('emergencyTop');
   top.className='recommend very';
   top.innerHTML='<h3>🚨 Avaliação urgente no Serviço de Urgência</h3>'
@@ -788,6 +791,7 @@ function applyManualUrgentCriteria(){
   get('therapyTitle').classList.add('hidden');
   get('urgent').classList.add('hidden');
   get('summarySection').classList.add('hidden');
+  get('kfreTitle').classList.add('hidden');
   get('kfre').classList.add('hidden');
   document.querySelector('.result-hero')?.classList.add('hidden');
   get('recommendations').innerHTML='';
@@ -802,6 +806,7 @@ function calculate(skipCount=false){
   // Cada clique em "Avaliar" inicia um cálculo novo a partir do estado atual dos campos.
   const emergencyTopReset=get('emergencyTop'); if(emergencyTopReset){emergencyTopReset.classList.add('hidden');emergencyTopReset.innerHTML='';emergencyTopReset.className='recommend very hidden';}
   document.querySelector('.result-hero')?.classList.remove('hidden');
+  get('kfreTitle').classList.remove('hidden');
   get('kfre').classList.remove('hidden');
   get('recommendations').innerHTML='';
   get('urgent').className='alert hidden';
