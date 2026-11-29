@@ -164,8 +164,6 @@
 .transversal-subsection-body{padding:0 13px 11px;font-size:12px;line-height:1.5;color:var(--text)}
 .transversal-subsection-body ul{margin:0;padding-left:19px}
 .transversal-subsection-body li{margin:4px 0}
-.aine-card{border-color:#d6a52f;background:light-dark(#fff9e8,#302811)}
-.aine-card h3{color:light-dark(#805600,#ffd15a)}
 .nutrition-card h3{color:var(--accent)}
 @media(max-width:520px){.transversal-guidance-body{padding:8px}.transversal-card{padding:10px;font-size:11.5px}}
 
@@ -308,7 +306,7 @@
    <h3>💊 Revisão terapêutica global</h3>
    <p>A abordagem da DRC deve incluir uma revisão periódica da terapêutica e a otimização individualizada dos principais fatores de risco e medidas de proteção renal e cardiovascular.</p>
   </article>
-  <article class="transversal-card aine-card">
+  <article class="transversal-card">
    <h3>💊 Revisão farmacológica</h3>
    <ul>
     <li><strong>AINEs:</strong> evitar anti-inflamatórios não esteroides sempre que possível. Podem provocar lesão renal aguda ou agravar uma DRC preexistente, sobretudo em situações de hipovolémia, idade avançada, insuficiência cardíaca ou associação com IECA/ARA e diuréticos.</li>
@@ -794,6 +792,7 @@ function showPotassiumAlertBeforeFullAssessment(k){
     get('resultsContent').classList.remove('hidden');
     get('summarySection').classList.add('hidden');
     get('referralSection').classList.add('hidden');
+    if(k<2.5)get('transversalGuidance').classList.add('hidden');
     get('therapyTitle').classList.add('hidden');
     get('kfre').innerHTML='';
     get('recommendations').innerHTML='';
@@ -866,6 +865,7 @@ function applyManualUrgentCriteria(){
     +'<p style="margin-top:7px;font-size:12px">Após estabilização clínica e resolução da situação aguda, repetir a avaliação na Drive CKD com dados atualizados.</p>';
   get('referralSection').classList.add('hidden');
   get('therapyTitle').classList.add('hidden');
+  get('transversalGuidance').classList.add('hidden');
   get('urgent').classList.add('hidden');
   get('summarySection').classList.add('hidden');
   get('kfreTitle').classList.add('hidden');
