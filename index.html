@@ -470,8 +470,8 @@ function get(id){return document.getElementById(id)}
   document.body.style.overflow='';
   if(previousFocus&&typeof previousFocus.focus==='function')previousFocus.focus();
  }
- openBtn.addEventListener('click',openScopeModal);
- closeBtn.addEventListener('click',closeScopeModal);
+ openBtn.onclick=openScopeModal;
+ closeBtn.onclick=closeScopeModal;
  modal.addEventListener('click',e=>{if(e.target===modal)closeScopeModal()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.classList.contains('hidden'))closeScopeModal()});
 })();
@@ -810,4 +810,297 @@ const selectedRaasIndications=[htn?'HTA':null,hf?'insuficiência cardíaca (conf
 const selectedSglt2Indications=[dm2Active?'DM2':null,hf?'insuficiência cardíaca':null,acr>=200?'ACR ≥200 mg/g':null,(egfr>=20&&egfr<=45)?'TFGe 20–45 mL/min/1,73 m²':null].filter(Boolean);
 if(!Number.isFinite(egfr)||!Number.isFinite(acr)||!Number.isFinite(age)||!sex||(renalInputMode()==='egfr'&&get('egfr').value.trim()==='')||(renalInputMode()==='creatinine'&&get('creatinine').value.trim()==='')||get('acr').value.trim()===''||get('age').value.trim()===''){get('stage').textContent='—';get('classificationCaveat').classList.add('hidden');get('heroSub').textContent='Introduza TFGe ou creatinina, ACR, idade e sexo para iniciar a avaliação';get('riskPills').innerHTML='';get('urgent').classList.add('hidden');get('recommendations').innerHTML='';get('therapyTitle').classList.add('hidden');get('initialMessage').classList.remove('hidden');get('resultsContent').classList.add('hidden');get('referralSection').classList.add('hidden');get('summarySection').classList.add('hidden');get('clinicalSummary').innerHTML='';if(showPotassiumAlertBeforeFullAssessment(k))return;return}
 if(egfr<1||egfr>150||acr<0||age<18||age>100||!Number.isInteger(age)||(renalInputMode()==='creatinine'&&(!Number.isFinite(parseFloat(get('creatinine').value))||parseFloat(get('creatinine').value)<=0||(get('creatinineUnit').value==='mgdl'&&parseFloat(get('creatinine').value)>30)||(get('creatinineUnit').value==='umol'&&parseFloat(get('creatinine').value)>2652)))||(kKnown&&(!Number.isFinite(k)||k<1.0||k>7))){get('initialMessage').classList.remove('hidden');get('resultsContent').classList.add('hidden');get('referralSection').classList.add('hidden');get('summarySection').classList.add('hidden');get('initialMessage').innerHTML='<h3>Verifique os dados introduzidos</h3><p>Valores fora dos intervalos previstos: TFGe 1–150 mL/min/1,73 m² (se selecionada); creatinina positiva e plausível (se selecionada); ACR ≥0 mg/g; idade inteira entre 18–100 anos; potássio 1,0–7,0 mmol/L quando preenchido. Confirme os valores e volte a selecionar <strong>Avaliar</strong>.</p>';if(showPotassiumAlertBeforeFullAssessment(k))return;return}
-get('initialMessage').classList.add('hidden');get('resultsContent').clas
+get('initialMessage').classList.add('hidden');get('resultsContent').classList.remove('hidden');get('therapyTitle').classList.remove('hidden');
+const g=egfr>=90?'G1':egfr>=60?'G2':egfr>=45?'G3a':egfr>=30?'G3b':egfr>=15?'G4':'G5',a=acr<30?'A1':acr<300?'A2':'A3';get('stage').textContent=`${g} · ${a}`;const renalContext=(g==='G1'||g==='G2')?(a==='A1'?'TFGe preservada · G1/G2 A1 não demonstra DRC por si só':'TFGe preservada · G1/G2 A2/A3 corresponde a DRC se a albuminúria for persistente ≥3 meses'):(a==='A3'?'Risco de progressão aumentado · integrar TFGe, albuminúria e KFRE':'Integrar TFGe, albuminúria, evolução e contexto clínico');get('heroSub').textContent=(renalInputMode()==='creatinine'?`TFGe estimada por CKD-EPI 2021: ${egfr.toFixed(0)} mL/min/1,73 m² · `:'')+renalContext;get('classificationCaveat').classList.remove('hidden');
+let pills=[];if(dm1)pills.push('DM1');if(dm2)pills.push('DM2');if(hf)pills.push('IC');if(ascvd)pills.push('DCV aterosclerótica');if(obesity)pills.push('Obesidade');if(acr>=300)pills.push('A3');else if(acr>=30)pills.push('A2');if(kKnown&&k>=5)pills.push('K elevado');get('riskPills').innerHTML=pills.map(x=>`<span class="pill">${esc(x)}</span>`).join('');
+let rec=[];
+ let priorities=[];
+ let maintenance=[];
+if(egfr<15)rec.push({c:'amber',t:'G5: foco adicional em preparação de TSFR',p:'Reavaliar sintomas urémicos, complicações da DRC, trajetória da TFGe e plano de transplante/acesso. Não extrapolar automaticamente RCTs de TFGe ≥20–25 para G5 avançada.'});
+const hasCkd=egfr<60||acr>=30; if(dm1&&dm2) rec.push({c:'red',t:'Diabetes · confirmar tipo',p:'DM1 e DM2 foram selecionadas simultaneamente. Confirmar a classificação da diabetes antes de interpretar as recomendações farmacológicas.'}); if(dm1&&sglt2) rec.push({c:'red',t:'DM1 + iSGLT2 · rever terapêutica',p:'Os iSGLT2 não são aprovados para utilização na diabetes tipo 1 e aumentam o risco de cetoacidose diabética, incluindo cetoacidose euglicémica. Rever a indicação e considerar suspensão em articulação com a equipa de Diabetes. Perante náuseas, vómitos, dor abdominal, mal-estar ou dispneia, considerar cetoacidose mesmo sem hiperglicemia marcada.'}); if(dm1&&finer) rec.push({c:'amber',t:'DM1 + finerenona · rever indicação',p:'A evidência que sustenta a utilização de finerenona na DRC albuminúrica diabética corresponde à DM2. A aplicação não deve extrapolar automaticamente essa indicação para DM1; rever individualmente.'}); if(dm1&&glp1) rec.push({c:'amber',t:'DM1 + AR GLP-1 · rever indicação',p:'As recomendações cardiorrenais desta aplicação para AR GLP-1 são dirigidas à DM2 com DRC e não devem ser extrapoladas automaticamente para DM1. Rever a indicação clínica individual.'});
+if(adpkd&&sglt2) priorities.push('reavaliar iSGLT2 na ADPKD: não recomendado atualmente para nefroproteção; ponderar individualmente se coexistir insuficiência cardíaca'); if(dm1&&sglt2) priorities.push('rever iSGLT2 na DM1 pelo risco de cetoacidose'); if(dm1&&finer) priorities.push('rever indicação de finerenona na DM1'); if(dm1&&glp1) priorities.push('rever indicação de AR GLP-1 na DM1'); if(adpkd&&!sglt2){rec.push({c:'amber',t:'ADPKD · iSGLT2 não recomendado para nefroproteção',p:'Na doença renal poliquística autossómica dominante (ADPKD), os iSGLT2 não são atualmente recomendados para atrasar a progressão da doença, mesmo na presença de diabetes tipo 2. Se coexistir insuficiência cardíaca, a eventual utilização deve ser ponderada individualmente, considerando benefícios e incertezas.'});}
+if(!adpkd&&!dm1&&!sglt2&&egfr>=20&&hasCkd&&(dm2Active||acr>=200||hf||egfr<=45)){
+  let p='';
+  if(dm2Active){
+    p='DM2 + DRC: iSGLT2 recomendado com TFGe ≥20 mL/min/1,73 m², independentemente da albuminúria.';
+    if(hf)p+=' A presença de insuficiência cardíaca constitui também indicação cardiorrenal.';
+  }else if(hf){
+    p='DRC + insuficiência cardíaca: iSGLT2 recomendado com TFGe ≥20 mL/min/1,73 m², independentemente da albuminúria.';
+    if(acr>=200)p+=' ACR ≥200 mg/g constitui também indicação em DRC.';
+  }else if(acr>=200){
+    p='DRC com ACR ≥200 mg/g: iSGLT2 recomendado com TFGe ≥20 mL/min/1,73 m².';
+  }else{
+    p='DRC com TFGe 20–45 mL/min/1,73 m² e ACR <200 mg/g: iSGLT2 pode ser usado mesmo sem diabetes.';
+  }
+  p+=' Antecipar pequena queda inicial da TFGe e rever estado volémico.';
+  rec.push({c:'green',t:'SGLT2i · considerar/iniciar',p:p});
+}
+if(adpkd&&sglt2){
+  rec.push({c:'amber',t:'ADPKD + iSGLT2 · reavaliar terapêutica',p:'Na ADPKD, os iSGLT2 não são atualmente recomendados para nefroproteção ou para atrasar a progressão da doença, mesmo quando existe diabetes tipo 2. Reavaliar a indicação se o doente já estiver medicado. Se coexistir insuficiência cardíaca, poderá existir uma indicação independente: ponderar individualmente o benefício/risco com a equipa assistente. Não suspender automaticamente sem essa avaliação.'});
+}else if(sglt2&&!dm1){
+  if(egfr<20)rec.push({c:'green',t:'iSGLT2 · manutenção',p:'TFGe <20 mL/min/1,73 m²: não suspender automaticamente apenas pela descida da TFGe. Manter se tolerado, salvo intolerância ou início de terapêutica de substituição renal. Suspender temporariamente em jejum prolongado, cirurgia ou doença crítica/aguda grave.'});
+  else rec.push({c:'green',t:'iSGLT2 · manutenção',p:'Manter o iSGLT2 se tolerado. Rever periodicamente a função renal, o estado volémico e a tolerabilidade. Suspender temporariamente em jejum prolongado, cirurgia ou doença crítica/aguda grave.'});
+}
+if(raas&&(acr>=30||htn||hf)){
+  let p='';
+  if(acr>=30){
+    if(!kKnown){
+      p='Potássio não introduzido: não é possível avaliar a segurança atual do K+. Confirmar potássio antes de iniciar ou titular e monitorizar após alterações. ';
+    }else if(k>=5.5){
+      p='⚠️ K+ ≥5,5 mmol/L: avaliar prontamente e corrigir fatores reversíveis. Não suspender automaticamente o IECA/ARA por hipercaliemia potencialmente controlável; ponderar redução/suspensão se persistir apesar de medidas adequadas. A albuminúria A2/A3 favorece tratamento com IECA/ARA II. ';
+    }else{
+      p='Albuminúria A2/A3 favorece tratamento com IECA/ARA II, sobretudo na presença de HTA. Manter e titular para a maior dose aprovada tolerada. ';
+    }
+  }else{
+    p='ACR atualmente em A1 durante tratamento. Se o IECA/ARA II foi iniciado perante albuminúria A2/A3, a redução para A1 pode refletir resposta terapêutica e não significa, por si só, perda da indicação para manter. '+(selectedRaasIndications.length?'Indicações adicionais assinaladas na aplicação: '+selectedRaasIndications.join(' e ')+'. ':'')+'Não suspender apenas com base na ACR atual; individualizar a decisão considerando a indicação inicial, TA, função renal, caliemia e tolerabilidade. ';
+    if(!kKnown)p+='Potássio não introduzido: confirmar K+ para avaliar segurança e monitorização. ';else if(k>=5.5)p+='K+ ≥5,5 mmol/L: corrigir a hipercaliemia e rever causas reversíveis. Preservar o IECA/ARA II se possível; não intensificar a dose até controlo da caliemia. Não suspender automaticamente, ponderando gravidade, resposta às medidas corretivas, função renal e indicação cardiovascular. ';
+  }
+  p+='Reavaliar TA, creatinina e K cerca de 2–4 semanas após iniciar ou aumentar a dose. Um aumento de creatinina >30% nas primeiras 4 semanas exige avaliação de causas reversíveis e reavaliação da terapêutica.';
+  rec.push({c:!kKnown?'amber':k>=5.5?'amber':'green',t:'IECA/ARA II · manutenção e monitorização',p:p});
+}
+
+if(raas&&acr<30&&!htn&&!hf){rec.push({c:'amber',t:'IECA/ARA II · manutenção',p:'ACR atualmente em A1 durante tratamento. Se o IECA/ARA II foi iniciado por albuminúria A2/A3, a redução para A1 pode refletir resposta terapêutica e não implica, por si só, perda da indicação para manutenção. Considerar também HTA, insuficiência cardíaca e outras indicações clínicas. Rever a indicação inicial, a evolução, a TA, a função renal, a caliemia e a tolerabilidade; não suspender apenas com base na ACR atual.'});}
+
+if(!raas&&acr>=30&&egfr>=15){
+ const raasIndication=(dm1||dm2)?'Na DRC com diabetes e albuminúria A2/A3, a KDIGO recomenda IECA ou ARA, incluindo em G1–G4.':acr>=300?'Na DRC com albuminúria A3, a KDIGO recomenda IECA ou ARA mesmo sem diabetes, incluindo em G1–G4.':'Na DRC não diabética com albuminúria A2, a KDIGO sugere iniciar IECA ou ARA, incluindo em G1–G4.';
+ if(!kKnown){
+  rec.push({c:'amber',t:'IECA/ARA II · confirmar caliemia antes de iniciar',p:`${raasIndication} O potássio não foi introduzido; confirmar K+ e avaliar contraindicações antes de iniciar. Após início ou titulação, monitorizar TA, creatinina e potássio em 2–4 semanas.`});
+ }else if(k>=6.0){
+  rec.push({c:'red',t:'IECA/ARA II · iniciar após controlo da hipercaliemia',p:`${raasIndication} Contudo, com K+ ≥6,0 mmol/L, priorizar avaliação e tratamento da hipercaliemia antes de iniciar o IECA/ARA. Após controlo do K+, reavaliar a introdução, titulando para a maior dose tolerada e monitorizando TA, creatinina e potássio.`});
+ }else if(k>=5.5){
+  rec.push({c:'amber',t:'IECA/ARA II · controlar hipercaliemia antes de iniciar',p:`${raasIndication} Com K+ 5,5–5,9 mmol/L, controlar a hipercaliemia antes de iniciar o IECA/ARA. Após controlo do K+, reavaliar a introdução e monitorizar TA, creatinina e potássio 2–4 semanas após iniciar ou aumentar a dose. Consultar o cartão “Hipercaliemia · abordagem” para as medidas gerais.`});
+ }else if(((dm1||dm2)&&!(dm1&&dm2))||acr>=300){
+  rec.push({c:'green',t:'IECA/ARA II · iniciar/otimizar',p:`${raasIndication} Titular para a maior dose aprovada tolerada. Monitorizar TA, creatinina e potássio 2–4 semanas após iniciar ou aumentar a dose.`});
+ }else{
+  rec.push({c:'amber',t:'IECA/ARA II · considerar',p:`${raasIndication} Titular para a maior dose aprovada tolerada e monitorizar TA, creatinina e potássio.`});
+ }
+}
+if(!raas&&acr<30&&(htn||hf)){
+  if(!kKnown)rec.push({c:'amber',t:'IECA/ARA II · confirmar caliemia antes de iniciar',p:'Existe possível indicação por HTA ou insuficiência cardíaca, mas o potássio não foi introduzido. Confirmar K+ e avaliar contraindicações antes de iniciar.'});
+  else if(k>=6.0)rec.push({c:'red',t:'IECA/ARA II · adiar perante hipercaliemia',p:'Mesmo com A1, um IECA ou ARA pode estar indicado para tratamento da HTA ou da insuficiência cardíaca com fração de ejeção reduzida. Contudo, com K+ ≥6,0 mmol/L, priorizar avaliação e tratamento da hipercaliemia antes de iniciar IECA/ARA. Após controlo do K+, reavaliar a indicação clínica.'});
+  else if(k>=5.5)rec.push({c:'amber',t:'IECA/ARA II · controlar hipercaliemia antes de iniciar',p:'Mesmo com A1, um IECA ou ARA pode estar indicado para tratamento da HTA ou da insuficiência cardíaca com fração de ejeção reduzida. Com K+ 5,5–5,9 mmol/L, procurar e corrigir fatores reversíveis e controlar a hipercaliemia antes de iniciar. Após controlo do K+, reavaliar a indicação clínica.'});
+  else rec.push({c:'amber',t:'IECA/ARA · avaliar indicação clínica',p:'Mesmo com A1, um IECA ou ARA pode estar indicado para tratamento da HTA ou da insuficiência cardíaca com fração de ejeção reduzida. A decisão deve seguir a indicação clínica específica.'});
+}
+
+if(dm2Active&&acr>=30&&egfr>=25&&!finer){
+  if(!kKnown)rec.push({c:'amber',t:'Finerenona · avaliação incompleta',p:'DM2, DRC albuminúrica e TFGe compatíveis com avaliação da indicação, mas o potássio não foi introduzido. Não é possível avaliar elegibilidade nem segurança para iniciar finerenona sem K+ recente. Confirmar também albuminúria persistente e otimização/tolerância de IECA/ARA II.'});
+  else if(k>5.0)rec.push({c:'red',t:'Finerenona · não iniciar perante hipercaliemia',p:'DM2 + DRC albuminúrica + TFGe ≥25 mL/min/1,73 m² + K+ >5,0 mmol/L: não iniciar finerenona. Corrigir/avaliar a hipercaliemia e reavaliar posteriormente.'});
+  else if(k>4.8){
+    if(raas)rec.push({c:'amber',t:'Finerenona · considerar com monitorização precoce',p:'DM2 + DRC albuminúrica + TFGe ≥25 mL/min/1,73 m² + K+ 4,9–5,0 mmol/L, com IECA/ARA II otimizados: pode considerar finerenona individualmente, com monitorização precoce do K+.'});
+    else rec.push({c:'amber',t:'Finerenona · otimizar IECA/ARA II e considerar',p:'DM2 + DRC albuminúrica + TFGe ≥25 mL/min/1,73 m² + K+ 4,9–5,0 mmol/L: otimizar primeiro o IECA/ARA, salvo contraindicação/intolerância, e considerar finerenona individualmente com monitorização precoce do K+.'});
+  } else {
+    if(raas)rec.push({c:'green',t:'Finerenona · avaliar elegibilidade',p:'DM2 + DRC albuminúrica + TFGe ≥25 mL/min/1,73 m² + K+ ≤4,8 mmol/L, com IECA/ARA II otimizados: avaliar finerenona. Confirmar albuminúria persistente e reavaliar K+ e TFGe cerca de 4 semanas após iniciar ou alterar a dose.'});
+    else rec.push({c:'amber',t:'Finerenona · otimizar primeiro IECA/ARA II',p:'DM2 + DRC albuminúrica + TFGe ≥25 mL/min/1,73 m² + K+ ≤4,8 mmol/L: otimizar primeiro o IECA/ARA, salvo contraindicação/intolerância, antes de adicionar finerenona. Confirmar albuminúria persistente.'});
+  }
+}
+if(finer){
+ if(egfr<15){rec.push({c:'red',t:'Finerenona · descontinuar',p:'Descontinuar a finerenona. Confirmar a evolução da função renal e rever o plano terapêutico.'});
+ }else if(!dm2Active){
+  rec.push({c:'amber',t:'Finerenona · rever indicação e manutenção',p:'A avaliação da finerenona nesta aplicação contempla a DRC albuminúrica associada a DM2, mas a ausência de DM2 selecionada não exclui outras indicações clínicas aprovadas aplicáveis. Confirmar a indicação inicial e regulamentar, o benefício esperado, a função renal, a caliemia, a tolerabilidade e o plano de monitorização; não suspender ou manter automaticamente sem revisão clínica.'});
+ }else if(kKnown&&k>5.5)rec.push({c:'red',t:'Finerenona · suspender temporariamente por hipercaliemia',p:'K+ >5,5 mmol/L: suspender temporariamente a finerenona e reavaliar o K+. Corrigir a hipercaliemia; ponderar reintrodução quando K+ ≤5,0 mmol/L, segundo o RCM e o protocolo local.'});
+ else if(acr<30){
+  rec.push({c:'amber',t:'Finerenona · manutenção',p:'Se a finerenona foi iniciada segundo critérios de albuminúria ou outra indicação clínica aplicável, a redução atual da ACR para A1 não implica, por si só, perda da indicação para manutenção. Confirmar a indicação inicial e rever a evolução clínica, a função renal, a caliemia, a tolerabilidade e o plano de monitorização. Não suspender apenas com base na ACR atual.'});
+ }else if(!kKnown)rec.push({c:'amber',t:'Finerenona · confirmar potássio',p:'O potássio não foi introduzido; não é possível confirmar a segurança de manutenção. Obter K+ recente e seguir o RCM/protocolo local. Não suspender automaticamente apenas por falta deste dado, mas rever a decisão clínica.'});
+
+ else if(k>5.0)rec.push({c:'amber',t:'Finerenona · vigilância do K+',p:'K+ >5,0–5,5 mmol/L: não aumentar a dose; monitorizar de perto, corrigir fatores reversíveis e seguir o RCM/protocolo local. Reavaliar a necessidade de manter conforme tendência do K+.'});
+ else rec.push({c:'green',t:'Finerenona · manutenção e monitorização',p:'Manter se houver indicação válida e for tolerada. Confirmar albuminúria persistente e monitorizar K+ e TFGe, habitualmente cerca de 4 semanas após início, reinício ou alteração da dose.'});
+}
+if(dm2Active&&hasCkd&&!glp1)rec.push({c:'amber',t:'AR GLP-1 · avaliar indicação',p:'Na DM2 com DRC, considerar um agonista do recetor GLP-1 com benefício cardiovascular ou renal demonstrado, de acordo com o objetivo clínico e o perfil do doente. Pode ser pertinente mesmo com HbA1c no alvo. Confirmar indicação aprovada, contraindicações, tolerabilidade e preferências; não é obrigatório ter usado previamente um iSGLT2. A escolha do AR GLP-1 deve ser individualizada, tendo em conta a indicação clínica, as características do doente e a evidência disponível. Confirmar se o medicamento específico tem indicação autorizada para a situação clínica em causa e verificar os critérios de utilização e as condições de comparticipação aplicáveis em Portugal, quando relevantes.'});
+if(dm2Active&&hasCkd&&glp1)rec.push({c:'green',t:'AR GLP-1 em curso · rever tratamento',p:'Confirmar se o medicamento e a dose continuam adequados; rever adesão, tolerabilidade e resposta glicémica. Se houver obesidade, avaliar também a evolução do peso e integrar alimentação, atividade física e apoio comportamental. A escolha do AR GLP-1 deve ser individualizada, tendo em conta a indicação clínica, as características do doente e a evidência disponível. Confirmar se o medicamento específico tem indicação autorizada para a situação clínica em causa e verificar os critérios de utilização e as condições de comparticipação aplicáveis em Portugal, quando relevantes.'});
+if(!dm1&&!dm2Active&&!obesity&&glp1)rec.push({c:'amber',t:'AR GLP-1 em curso · confirmar indicação',p:'Verificar o medicamento, a indicação clínica e os critérios aprovados aplicáveis em Portugal, incluindo as condições de comparticipação, quando relevante. Os dados introduzidos não permitem confirmar a elegibilidade. Reavaliar o benefício/risco com o prescritor; não suspender automaticamente sem avaliação clínica. A escolha do AR GLP-1 deve ser individualizada: confirmar que o medicamento específico está autorizado para a indicação em causa e verificar as condições de utilização e comparticipação aplicáveis em Portugal.'});
+if(obesity&&!glp1){rec.push({c:'amber',t:'Obesidade · abordar o risco ponderal',p:'Integrar a gestão do peso no plano terapêutico: avaliar IMC, hábitos alimentares, atividade física, fatores comportamentais e comorbilidades; acordar objetivos realistas e acompanhar peso e resposta ao plano. Considerar intervenção estruturada ou tratamento farmacológico quando indicado. A obesidade, isoladamente, não determina indicação para qualquer AR GLP-1: selecionar apenas medicamentos com indicação autorizada para controlo do peso e confirmar os critérios aplicáveis, incluindo IMC, comorbilidades e condições de comparticipação em Portugal. A obesidade não altera o KFRE nem a prioridade da matriz de referenciação.'});}
+else if(obesity&&glp1){rec.push({c:'green',t:'Obesidade · otimizar a abordagem do peso',p:'O AR GLP-1 é apenas uma componente do tratamento. Rever a evolução do peso e a resposta/tolerabilidade do fármaco, reforçar alimentação, atividade física e apoio comportamental, avaliar comorbilidades relacionadas com a obesidade e acordar objetivos individualizados. Se a resposta for insuficiente, reavaliar adesão, dose, indicação e necessidade de abordagem multidisciplinar; não assumir automaticamente falência nem aumentar a dose sem avaliação clínica. Confirmar que o medicamento específico está autorizado para controlo do peso e que são cumpridos os critérios aplicáveis, incluindo IMC, comorbilidades e condições de comparticipação em Portugal. A obesidade não altera o KFRE nem a prioridade da matriz de referenciação.'});}
+const hasCkdPattern=egfr<60||acr>=30;
+if(!statin){
+ if(hasCkdPattern){
+  if(age>=50){
+   if(egfr>=60)rec.push({c:'green',t:'Estatina · recomendada pela KDIGO 2024',p:'Em adultos ≥50 anos com DRC G1–G2, a KDIGO recomenda tratamento com estatina. Assim, esta recomendação aplica-se a G1/G2 com A2/A3 quando a albuminúria é persistente e estabelece DRC. Em G3a–G5, recomenda-se estatina ou estatina/ezetimiba. Em idade muito avançada, fragilidade, prognóstico limitado ou elevada carga de comorbilidade, individualizar.'});
+   else rec.push({c:'green',t:'Estatina · recomendada pela KDIGO 2024',p:'Em adultos ≥50 anos com DRC e TFGe <60 (G3a–G5), a KDIGO recomenda estatina ou estatina/ezetimiba. Em idade muito avançada, fragilidade, prognóstico limitado ou elevada carga de comorbilidade, individualizar.'});
+  }else if(dm1||dm2||ascvd)rec.push({c:'green',t:'Estatina · considerar segundo critérios KDIGO',p:'Em adultos 18–49 anos com DRC e diabetes ou doença cardiovascular relevante, considerar tratamento com estatina. Individualizar conforme contexto clínico.'});
+  else rec.push({c:'amber',t:'Estatina · individualizar',p:'Em adultos 18–49 anos com DRC sem critérios específicos, individualizar segundo risco cardiovascular e contexto clínico.'});
+ }else{
+  rec.push({c:'amber',t:'Estatina · avaliar risco cardiovascular',p:'TFGe G1/G2 e ACR A1, sem evidência suficiente de DRC pelos dados introduzidos. A indicação de estatina deve basear-se no risco cardiovascular global e nas indicações clínicas habituais, e não na DRC isoladamente.'});
+ }
+}else if(age>=50&&hasCkdPattern){
+ rec.push({c:'green',t:'Estatina · manter, se tolerada',p:'Em adultos ≥50 anos com DRC, manter se tolerada. Em idade muito avançada, fragilidade, prognóstico limitado ou elevada carga de comorbilidade, reavaliar periodicamente a adequação.'});
+}
+if(ascvd||dm1||dm2||egfr<60)rec.push({c:'amber',t:'Revisão terapêutica transversal',p:'Controlo tensional: verificar se a TA está controlada e rever a adesão e tolerabilidade terapêutica. Se necessário, otimizar o tratamento de forma individualizada, considerando albuminúria, risco cardiovascular, hipotensão ortostática, fragilidade e caliemia. Confirmar também doses adequadas à TFGe, interações e fármacos potencialmente nefrotóxicos (nomeadamente AINEs), evitando duplicação ou combinação inadequada de terapêuticas com risco renal/hipercaliemia.'});
+if(!kKnown)rec.push({c:'amber',t:'Potássio · dado em falta',p:'O potássio não foi introduzido. A classificação da DRC, o KFRE e a avaliação de referenciação podem ser apresentados, mas as recomendações que dependem da segurança do potássio ficam incompletas. Confirmar K+ recente antes de iniciar ou titular IECA/ARA ou finerenona e antes de concluir a avaliação de risco de hipercaliemia.'});
+if(kKnown&&k>=5.5)rec.push({c:'amber',t:'Hipercaliemia · abordagem',p:'Confirmar o resultado e excluir pseudohipercaliemia quando apropriado. Rever e corrigir fatores precipitantes, incluindo fármacos, suplementos e fontes dietéticas relevantes. Conforme a gravidade e o contexto clínico, considerar diurético quando apropriado, bicarbonato na presença de acidose metabólica e quelantes de potássio, nomeadamente patirómero ou ciclosilicato de zircónio; resinas de troca iónica clássicas podem ser consideradas em situações selecionadas. Reavaliar o K+ após as medidas instituídas. Sempre que possível, privilegiar estratégias que permitam preservar terapêuticas cardiorrenais benéficas, evitando a suspensão automática do IECA/ARA II. Na hipercaliemia grave, sintomática ou com alterações eletrocardiográficas, é necessária avaliação e tratamento urgentes.'});
+if(kKnown&&k<3.5&&k>=3.0)rec.push({c:'amber',t:'Hipocaliemia ligeira · corrigir e monitorizar',p:'K+ 3,0–3,4 mmol/L: confirmar o resultado e avaliar sintomas, tendência, perdas gastrointestinais, diuréticos/laxantes, magnésio e outras causas. Corrigir a causa e ponderar suplementação oral conforme o contexto clínico e a função renal. Repetir a caliemia em prazo adequado. Se sintomática ou com alterações de gravidade no ECG, proceder a avaliação urgente.'});
+if(kKnown&&k<3.0&&k>=2.5)rec.push({c:'red',t:'Hipocaliemia moderada · avaliação clínica célere',p:'K+ 2,5–2,9 mmol/L: avaliação clínica célere, com avaliação de sintomas, confirmação/tendência da caliemia, ECG e magnésio. Se sintomática ou com alterações de gravidade no ECG, encaminhar para o Serviço de Urgência. Se estável e assintomática, individualizar a reposição e repetir análises em prazo próximo.'});
+if(kKnown&&k<2.5)rec.push({c:'red',t:'Hipocaliemia grave · Serviço de Urgência',p:'K+ <2,5 mmol/L: hipocaliemia grave — encaminhar imediatamente para o Serviço de Urgência para avaliação, ECG e correção monitorizada. Avaliar fraqueza marcada/paralisia, cãibras, palpitações, síncope, arritmia e compromisso respiratório; confirmar caliemia sem atrasar o encaminhamento, dosear magnésio e investigar perdas gastrointestinais/renais e fármacos precipitantes. Sintomas relevantes ou alterações no ECG constituem emergência independentemente do valor isolado. As recomendações terapêuticas não urgentes ficam em segundo plano até estabilização.'});
+if(kKnown&&k<2.5){get('referralSection').classList.add('hidden');const top=get('emergencyTop');top.className='recommend very';top.innerHTML='<h3>🚨 Serviço de Urgência</h3><p><strong>Motivo:</strong> Hipocaliemia grave (K &lt;2,5 mmol/L).</p><p style="margin-top:7px;font-size:11px"><strong>Encaminhar de imediato para o Serviço de Urgência.</strong> Realizar ECG e corrigir sob monitorização; não atrasar a avaliação perante sintomas ou alterações eletrocardiográficas.</p>'; }
+if(kKnown&&k>=6.5){get('urgent').classList.add('hidden');get('urgent').innerHTML='';get('urgent').style.background='';get('urgent').style.borderColor='';get('referralSection').classList.add('hidden');if(currentReferralDecision){const existing=currentReferralDecision.emergencyCriteria||[];if(!existing.some(x=>x.id==='potassium'))existing.push({id:'potassium',label:'Hipercaliemia grave (K ≥6,5 mmol/L)'});currentReferralDecision.emergencyCriteria=existing;currentReferralDecision.finalName='Serviço de Urgência';}const top=get('emergencyTop');const emergencyReasons=currentReferralDecision?.emergencyCriteria?.map(x=>x.label)||[];if(!emergencyReasons.some(x=>x.includes('Hipercaliemia grave')))emergencyReasons.push('Hipercaliemia grave (K ≥6,5 mmol/L)');top.className='recommend very';top.innerHTML='<h3>🚨 Serviço de Urgência</h3><p><strong>Motivo:</strong> '+emergencyReasons.map(esc).join('; ')+'.</p><p style="margin-top:7px;font-size:11px"><strong>Encaminhar de imediato para o Serviço de Urgência.</strong> Confirmar rapidamente se necessário, realizar ECG e seguir o protocolo local; não atrasar a avaliação perante sintomas ou alterações eletrocardiográficas.</p>'; }else if(kKnown&&k>=6.0){get('urgent').classList.remove('hidden');get('urgent').style.background='light-dark(#fff0f0,#351416)';get('urgent').style.borderColor='light-dark(#f3a6a6,#7a3034)';get('urgent').innerHTML='<strong>🔴 Hipercaliemia importante (K 6,0–6,4 mmol/L):</strong> confirmar rapidamente, realizar ECG e <strong>avaliar necessidade de referenciação urgente ao Serviço de Urgência</strong>, considerando sintomas, alterações no ECG, contexto clínico e possibilidade de pseudohipercaliemia.'}else if(kKnown&&k>=5.5){get('urgent').classList.remove('hidden');get('urgent').style.background='';get('urgent').style.borderColor='';get('urgent').innerHTML='<strong>⚠️ Hipercaliemia (K 5,5–5,9 mmol/L):</strong> confirmar resultado, rever fármacos e outras causas tratáveis e monitorizar. Antes de iniciar ou intensificar terapêuticas que possam aumentar o potássio, corrigir fatores modificáveis.'}else if(kKnown&&k>=5){get('urgent').classList.remove('hidden');get('urgent').style.background='';get('urgent').style.borderColor='';get('urgent').innerHTML='<strong>Caliemia 5,0–5,4 mmol/L:</strong> rever fatores modificáveis e monitorizar antes de intensificar terapêutica com risco de hipercaliemia.'}else if(kKnown&&k<2.5){get('urgent').classList.remove('hidden');get('urgent').style.background='light-dark(#fff0f0,#351416)';get('urgent').style.borderColor='light-dark(#f3a6a6,#7a3034)';get('urgent').innerHTML='<strong>🚨 Hipocaliemia grave (K+ &lt;2,5 mmol/L): Serviço de Urgência.</strong> Encaminhar de imediato para avaliação, ECG e correção monitorizada. Avaliar sintomas neuromusculares/cardíacos, dosear magnésio e rever perdas e fármacos precipitantes; não atrasar o encaminhamento para confirmar o resultado.'}else if(kKnown&&k<3.0){get('urgent').classList.remove('hidden');get('urgent').style.background='light-dark(#fff0f0,#351416)';get('urgent').style.borderColor='light-dark(#f3a6a6,#7a3034)';get('urgent').innerHTML='<strong>🔴 Hipocaliemia moderada (K+ 2,5–2,9 mmol/L):</strong> avaliação clínica no próprio dia: confirmar caliemia, avaliar sintomas e tendência, realizar ECG e dosear magnésio; rever diuréticos, laxantes, perdas gastrointestinais/renais e outros fármacos. Se sintomática ou com alterações de gravidade no ECG, encaminhar para o Serviço de Urgência. Se estável e assintomática, individualizar reposição e repetir análises em prazo próximo.'}else if(kKnown&&k<3.5){get('urgent').classList.remove('hidden');get('urgent').style.background='';get('urgent').style.borderColor='';get('urgent').innerHTML='<strong>⚠️ Hipocaliemia ligeira (K+ 3,0–3,4 mmol/L):</strong> rever causas, sintomas, magnésio e medicação; corrigir fatores reversíveis, ponderar reposição oral conforme o contexto e repetir caliemia. Sintomas relevantes ou alterações no ECG justificam avaliação urgente.'}else{get('urgent').classList.add('hidden');get('urgent').style.background='';get('urgent').style.borderColor='';}
+if(kKnown&&k>=6.5){rec=[{c:'red',t:'Prioridade clínica · hipercaliemia grave',p:'As recomendações terapêuticas não urgentes foram omitidas nesta avaliação para não competir com a necessidade de avaliação imediata no Serviço de Urgência. Após estabilização, repetir a avaliação com dados atualizados.'}];get('therapyTitle').classList.add('hidden');}
+if(kKnown&&k<2.5){rec=[{c:'red',t:'Prioridade clínica · hipocaliemia grave',p:'As recomendações terapêuticas não urgentes foram omitidas para não competir com a necessidade de avaliação imediata no Serviço de Urgência. Após estabilização, repetir a avaliação com dados atualizados.'}];get('therapyTitle').classList.add('hidden');}
+// Ordenar recomendações farmacológicas: IECA/ARA II como base, depois iSGLT2 e só depois finerenona.
+const therapyRank=r=>{const t=(r.t+' '+r.p).toLowerCase();if(/ieca\/ara|ieca\/ara ii/.test(t))return 0;if(/sglt2i|isglt2/.test(t))return 1;if(/finerenona/.test(t))return 2;if(/ar glp-1/.test(t))return 3;if(/estatina/.test(t))return 4;return 5;};
+rec=rec.map((r,i)=>({...r,_originalIndex:i})).sort((a,b)=>therapyRank(a)-therapyRank(b)||a._originalIndex-b._originalIndex);
+get('recommendations').innerHTML=rec.map(r=>`<div class="recommend ${r.c}"><h3>${esc(r.t)}</h3><p>${esc(r.p)}</p></div>`).join('')||'<div class="recommend"><h3>Sem alerta específico</h3><p>Rever progressão da DRC, risco cardiovascular, complicações e preparação para terapêutica de substituição renal.</p></div>';
+let risk2=null,risk5=null;
+if(age>=18&&age<=100&&egfr>=15&&egfr<60&&acr>0){
+const male=sex==='male'?1:0;
+// KFRE 4 variáveis: ACR introduzida diretamente em mg/g.
+// Coeficientes e escala de ACR conforme a equação não norte-americana original.
+const lp=-0.2201*(age/10-7.036)+0.2467*(male-0.5642)-0.5567*(egfr/5-7.222)+0.4510*(Math.log(acr)-5.137);
+const isNA=get('kfreCalibration').value==='na';
+const s02=isNA?0.9750:0.9832;
+const s05=isNA?0.9240:0.9365;
+risk2=1-Math.pow(s02,Math.exp(lp));risk5=1-Math.pow(s05,Math.exp(lp));
+const label=isNA?'Norte-americana':'Não norte-americana';
+get('kfre').className='recommend '+(risk2>=.10||risk5>=.05?'amber':'green');
+get('kfre').innerHTML='<h3>KFRE 4 variáveis · calibração '+label+'</h3><p>Risco de falência renal tratada (diálise ou transplante): <strong>'+((risk2*100).toFixed(1))+'% em 2 anos</strong> e <strong>'+((risk5*100).toFixed(1))+'% em 5 anos</strong>.</p><p style="margin-top:6px">Idade, sexo, TFGe e ACR. Introduza ACR diretamente em mg/g (logaritmo natural; sem conversão de unidades).</p>'+'<p class="interpretation-note">Estimativa válida no contexto de DRC estabelecida e função renal estável. Não deve ser utilizada em situações de deterioração aguda da função renal.</p>';
+}else if(egfr>=60){get('kfre').className='recommend';get('kfre').innerHTML='<h3>KFRE · não aplicável em G1–G2</h3><p>Nesta ferramenta, a KFRE é calculada para TFGe 15–59 mL/min/1,73 m² (G3–G4). Para TFGe <15, o cálculo não é apresentado; avaliar o contexto clínico e o planeamento de TSFR.</p>'}else if(egfr<15){get('kfre').className='recommend amber';get('kfre').innerHTML='<h3>KFRE · fora do intervalo de cálculo desta ferramenta</h3><p>Para TFGe &lt;15 mL/min/1,73 m², esta ferramenta não calcula o KFRE. Avaliar a trajetória clínica, complicações da DRC e planeamento de TSFR.</p>'}else{get('kfre').className='recommend amber';get('kfre').innerHTML='<h3>KFRE · dados insuficientes</h3><p>Introduza idade, sexo, TFGe e ACR (ACR &gt;0) para calcular o risco.</p>'}
+// Resumo clínico integrado: informação renal, risco, prioridades acionáveis, manutenção e referenciação.
+let summary=[];
+if(renalInputMode()==='creatinine') summary.push(`<p><strong>TFGe:</strong> estimada por CKD-EPI 2021 em ${egfr} mL/min/1,73 m², a partir da creatinina, idade e sexo.</p>`);
+if((g==='G1'||g==='G2')&&a==='A1'){
+  summary.push('<p><strong>Situação renal:</strong> TFGe preservada (G1–G2), A1. Estes dados, isoladamente, não demonstram DRC; confirmar outros marcadores de lesão renal, antecedentes e cronicidade.</p>');
+}else if((g==='G1'||g==='G2')&&(a==='A2'||a==='A3')){
+  summary.push(`<p><strong>Situação renal:</strong> padrão ${g} ${a}; considerar DRC se a albuminúria persistir ≥3 meses ou existir outro marcador de lesão renal crónica. Confirmar persistência e causas transitórias.</p>`);
+}else{
+  const renalMsg = egfr<15
+    ? `DRC ${g} ${a}, com função renal muito reduzida. Integrar a trajetória da TFGe, sintomas, complicações e planeamento atempado de terapêutica de substituição renal (TSFR).`
+    : `DRC ${g} ${a}. Interpretar em conjunto com a evolução da TFGe, albuminúria, comorbilidades e contexto clínico.`;
+  summary.push(`<p><strong>Situação renal:</strong> ${renalMsg}</p>`);
+}
+if(risk2!==null&&risk5!==null){
+  let riskLabel=risk2>=.40?'muito elevado':risk5>=.05?'elevado':risk2>=.10?'aumentado':risk5>=.03?'intermédio':'baixo';
+  summary.push(`<p><strong>Risco renal (KFRE):</strong> ${riskLabel}; ${(risk2*100).toFixed(1)}% aos 2 anos e ${(risk5*100).toFixed(1)}% aos 5 anos. Complementa a avaliação clínica, mas não determina a prioridade de referenciação.</p>`);
+}else if(egfr>=60){
+  summary.push('<p><strong>KFRE:</strong> não aplicável nesta ferramenta para TFGe ≥60 mL/min/1,73 m².</p>');
+}else if(egfr<15){
+  summary.push('<p><strong>KFRE:</strong> não calculado para TFGe &lt;15 mL/min/1,73 m²; nesta fase, valorizar trajetória clínica, complicações e planeamento de TSFR.</p>');
+}else{
+  summary.push('<p><strong>KFRE:</strong> não calculável com os dados introduzidos; confirmar idade, sexo, TFGe e ACR.</p>');
+}
+summary.push('<p class="interpretation-note"><strong>Interpretação dos resultados:</strong> a classificação renal e as estimativas de risco baseiam-se nos valores introduzidos. A confirmação de DRC exige evidência de cronicidade (≥3 meses); a interpretação pressupõe estabilidade da função renal e não é aplicável em situações de deterioração aguda.</p>');
+// Construir as prioridades do resumo de novo: não herdar mensagens duplicadas nem transformar manutenção em prioridade.
+const summaryPriorities=[];
+const addPriority=(x)=>{if(x&&!summaryPriorities.includes(x))summaryPriorities.push(x)};
+const severeK=kKnown&&(k>=6.5||k<2.5);
+const urgentK=kKnown&&(k>=6.0||k<3.0);
+if(dm1&&dm2) addPriority('Confirmar o tipo de diabetes antes de interpretar recomendações farmacológicas.');
+if(kKnown&&k>=6.5) addPriority('🚨 Serviço de Urgência imediato por hipercaliemia grave (K ≥6,5 mmol/L).');
+else if(kKnown&&k>=6.0) addPriority('Avaliação urgente da hipercaliemia (K 6,0–6,4 mmol/L), incluindo ECG e decisão sobre encaminhamento.');
+else if(kKnown&&k>=5.5) addPriority('Avaliar e corrigir hipercaliemia e fatores reversíveis antes de iniciar ou intensificar terapêutica que possa elevar a caliemia.');
+else if(kKnown&&k<2.5) addPriority('🚨 Serviço de Urgência imediato por hipocaliemia grave (K <2,5 mmol/L), para avaliação e correção monitorizada.');
+else if(kKnown&&k<3.0) addPriority('Avaliar prontamente hipocaliemia (K 2,5–2,9 mmol/L); urgência se sintomática ou com alterações relevantes no ECG.');
+else if(kKnown&&k<3.5) addPriority('Investigar causas de hipocaliemia, corrigir e monitorizar.');
+if(!severeK&&!urgentK){
+  if(raas&&acr>=30){ if(kKnown&&k>=5.5) addPriority('IECA/ARA II: preservar se possível; corrigir primeiro a hipercaliemia e não intensificar a dose enquanto a caliemia não estiver controlada. Rever TA, função renal, causas reversíveis e tolerabilidade.'); else addPriority('IECA/ARA II: confirmar otimização para a maior dose aprovada tolerada e rever TA, creatinina e caliemia; não assumir necessidade de aumento sem avaliar controlo e tolerabilidade.'); }
+  else if(!raas&&acr>=30&&egfr>=15){
+    if(!kKnown) addPriority('Confirmar caliemia e contraindicações antes de iniciar IECA/ARA II pela albuminúria.');
+    else if(k<5.5) addPriority('Avaliar início de IECA/ARA II pela albuminúria A2/A3, se não houver contraindicações; monitorizar TA, creatinina e caliemia após início/titulação.');
+  }else if(!raas&&acr<30&&(htn||hf)){
+    if(!kKnown) addPriority('Confirmar caliemia e indicação clínica antes de iniciar IECA/ARA II por HTA/insuficiência cardíaca.');
+    else if(k<5.5) addPriority('Avaliar IECA/ARA II se indicado para HTA ou insuficiência cardíaca, considerando o fenótipo clínico e a segurança.');
+  }
+  if(adpkd&&sglt2) addPriority('Reavaliar iSGLT2 na ADPKD: não recomendado atualmente para nefroproteção; ponderar individualmente se coexistir insuficiência cardíaca.');
+  if(dm1&&sglt2) addPriority('Rever iSGLT2 na DM1 pelo risco de cetoacidose; articular decisão com a equipa assistente.');
+  else if(!adpkd&&!sglt2&&egfr>=20&&hasCkd&&(dm2Active||acr>=200||hf||egfr<=45)){
+    if(dm2Active) addPriority('Avaliar início de iSGLT2 na DM2 com DRC, independentemente da albuminúria, se não houver contraindicações.');
+    else if(hf) addPriority('Avaliar iSGLT2 na insuficiência cardíaca com DRC, independentemente da albuminúria, se clinicamente apropriado.');
+    else if(acr>=200) addPriority('Avaliar iSGLT2 na DRC com ACR ≥200 mg/g, se não houver contraindicações.');
+    else addPriority('Considerar iSGLT2 na DRC com TFGe 20–45 mL/min/1,73 m², mesmo sem diabetes.');
+  }
+  if(dm1&&finer) addPriority('Rever a indicação da finerenona na DM1; não extrapolar automaticamente a evidência da DRC associada a DM2.');
+  else if(dm2Active&&acr>=30&&egfr>=25&&!finer){
+    if(!kKnown) addPriority('Confirmar caliemia antes de avaliar início de finerenona; confirmar albuminúria persistente e otimização/tolerância de IECA/ARA II.');
+    else if(k<=5.0) addPriority(raas?'Avaliar elegibilidade para finerenona após confirmar albuminúria persistente, otimização de IECA/ARA II e segurança da caliemia.':'Otimizar IECA/ARA II, se indicado e tolerado, antes de avaliar finerenona.');
+    else addPriority('Não iniciar finerenona perante hipercaliemia; corrigir e reavaliar posteriormente.');
+  }
+  if(dm1&&glp1) addPriority('Rever a indicação de AR GLP-1 na DM1; as recomendações cardiorrenais desta ferramenta destinam-se à DM2.');
+  else if(dm2Active&&hasCkd&&!glp1) addPriority('Avaliar AR GLP-1 com benefício cardiorrenal demonstrado na DM2 com DRC, conforme objetivos clínicos e perfil individual.');
+  // A abordagem da obesidade é apresentada na otimização terapêutica, não nas prioridades gerais do resumo.
+}
+// Prevenção cardiovascular secundária: a DCVA é relevante mesmo sem DRC e não deve depender da TFGe/ACR.
+// Evitar duplicação: se já existe estatina, rever adequação/intensidade em manutenção; caso contrário, avaliar terapêutica hipolipemiante.
+if(ascvd){
+  if(!statin) addPriority('Prevenção cardiovascular secundária: perante DCVA estabelecida, avaliar terapêutica hipolipemiante, incluindo estatina de intensidade adequada, tendo em conta LDL-C, objetivos terapêuticos, contraindicações e tolerabilidade.');
+  else addPriority('Prevenção cardiovascular secundária: confirmar se a intensidade da terapêutica hipolipemiante e o LDL-C estão de acordo com os objetivos recomendados; intensificar ou associar terapêutica adicional se indicado.');
+}
+// Estatina: incluir no resumo quando existe indicação baseada na DRC segundo KDIGO, sem duplicar a mensagem específica de DCVA.
+if(!statin&&hasCkd&&!ascvd){
+  if(age>=50){
+    if(egfr>=60) addPriority('Estatina: recomendada pela KDIGO em adultos ≥50 anos com DRC G1–G2; aplica-se quando A2/A3 persistente estabelece DRC. Individualizar perante fragilidade, prognóstico limitado ou comorbilidade elevada.');
+    else addPriority('Estatina: recomendada pela KDIGO em adultos ≥50 anos com DRC G3a–G5 (estatina ou estatina/ezetimiba); individualizar perante fragilidade, prognóstico limitado ou comorbilidade elevada.');
+  }else if(age>=18&&(dm1||dm2||ascvd)){
+    addPriority('Estatina: considerar em adultos 18–49 anos com DRC e diabetes ou doença cardiovascular relevante, segundo KDIGO e o contexto clínico.');
+  }
+}
+if(egfr<15) addPriority('DRC G5: rever complicações, trajetória da função renal e plano de preparação para TSFR conforme contexto e preferências do doente.');
+// Em urgência eletrolítica grave, não apresentar ações terapêuticas não urgentes no resumo.
+// Mantêm-se a situação renal/KFRE e a conclusão de referenciação, mas as prioridades de rotina aguardam estabilização.
+const severeEmergency= kKnown&&(k>=6.0||k<2.5);
+let finalPriorities;
+if(severeEmergency){
+  finalPriorities=summaryPriorities.filter(x=>/Serviço de Urgência imediato|Avaliação urgente da hipercaliemia/.test(x)).slice(0,1);
+}else{
+  // Mostrar até seis prioridades, reservando espaço para prevenção secundária por DCVA e planeamento de DRC G5.
+  const mustKeep=summaryPriorities.filter(x=>/DCVA estabelecida:|DRC G5:/.test(x));
+  const urgencyFirst=summaryPriorities.filter(x=>/🚨|urgente|hipercaliemia \(K 6,0|hipocaliemia \(K 2,5/i.test(x));
+  const selected=[...new Set([...urgencyFirst,...mustKeep])];
+  const others=summaryPriorities.filter(x=>!selected.includes(x));
+  finalPriorities=[...selected,...others.slice(0,Math.max(0,6-selected.length))];
+}
+if(finalPriorities.length) summary.push(`<div class="summary-subsection"><strong>Prioridades clínicas</strong><ul>${finalPriorities.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`);
+else if(hasCkd) summary.push('<p><strong>Prioridades clínicas:</strong> não foi identificada uma nova intervenção específica a partir dos dados introduzidos. Confirmar se a terapêutica atual está otimizada e manter seguimento individualizado.</p>');
+// Manutenção seletiva: mostrar apenas quando os dados introduzidos revelam uma questão contextual concreta; não listar revisões genéricas de todos os fármacos em curso.
+const maintenanceSummary=[];
+if(!severeEmergency&&raas&&acr<30) maintenanceSummary.push('IECA/ARA II: se iniciado por albuminúria A2/A3, a redução atual para A1 não implica, por si só, perda da indicação para manutenção. Considerar também HTA, insuficiência cardíaca e outras indicações; rever indicação inicial, evolução e segurança.');
+if(!severeEmergency&&finer&&kKnown&&k>5.5) maintenanceSummary.push('Finerenona: K+ >5,5 mmol/L — suspender temporariamente, corrigir a hipercaliemia e ponderar reinício com 10 mg/dia quando K+ ≤5,0 mmol/L, de acordo com o RCM aplicável à DRC associada a DM2.');
+if(!severeEmergency&&finer&&acr<30&&(!kKnown||k<=5.5)) maintenanceSummary.push('Finerenona: se iniciada segundo critérios de albuminúria ou outra indicação clínica aplicável, a redução para A1 não implica, por si só, perda da indicação para manutenção. Rever indicação inicial, evolução, função renal, caliemia e tolerabilidade.');
+if(!severeEmergency&&adpkd&&sglt2) maintenanceSummary.push('iSGLT2 em contexto de ADPKD: reavaliar a indicação, pois não é atualmente recomendado para nefroproteção ou para atrasar a progressão da ADPKD. Se coexistir insuficiência cardíaca, ponderar individualmente uma indicação cardiovascular independente; não suspender automaticamente sem avaliação clínica.');
+else if(!severeEmergency&&sglt2&& !dm1 && (egfr<20||acr<30)) maintenanceSummary.push('iSGLT2: a redução da TFGe ou da albuminúria, isoladamente, não determina suspensão; rever tolerabilidade, estado volémico e precauções de segurança.');
+if(!severeEmergency&&glp1&&dm1) maintenanceSummary.push('AR GLP-1 em curso com DM1: confirmar a indicação específica, uma vez que as recomendações cardiorrenais desta ferramenta não se aplicam automaticamente à DM1; rever benefício esperado, segurança e plano com a equipa assistente.');
+else if(!severeEmergency&&glp1&&!dm2Active&&!obesity) maintenanceSummary.push('AR GLP-1 em curso — confirmar indicação: verificar o medicamento, a indicação clínica e os critérios aprovados aplicáveis em Portugal, incluindo as condições de comparticipação, quando relevante. Os dados introduzidos não permitem confirmar a elegibilidade. Reavaliar o benefício/risco com o prescritor; não suspender automaticamente sem avaliação clínica.');
+else if(!severeEmergency&&glp1&&obesity) maintenanceSummary.push('AR GLP-1 em curso, com obesidade: avaliar a resposta ponderal, a adequação da dose, a tolerabilidade e a estratégia global de controlo do peso.');
+if(maintenanceSummary.length) summary.push(`<div class="summary-subsection"><strong>Manutenção</strong><ul>${maintenanceSummary.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`);
+if(currentReferralDecision){
+  const rd=currentReferralDecision;
+  if(rd.emergencyCriteria && rd.emergencyCriteria.length){
+    summary.push(`<p><strong>Referenciação:</strong> Serviço de Urgência — ${rd.emergencyCriteria.map(x=>esc(x.label)).join('; ')}.</p>`);
+  }else{
+    const reasons=[...new Set((rd.otherCriteria||[]).map(x=>x.label))];
+    const additionalMax=(rd.otherCriteria||[]).reduce((m,x)=>Math.max(m,x.priority),rd.albuminExtraIdx===null?-1:rd.albuminExtraIdx);
+    const additionalName=additionalMax>=0?referralLabels[additionalMax]:null;
+    let referralSummary=`<p><strong>Referenciação à Nefrologia:</strong> ${esc(rd.finalName)}.`;
+    if(additionalName){
+      referralSummary+=`<br><span class="small">Matriz: ${esc(rd.matrixName.toLowerCase())}. Critério adicional (${reasons.map(x=>esc(x)).join('; ')}): ${esc(additionalName.toLowerCase())}. `;
+      if(rd.matrixIdx>additionalMax){
+        referralSummary+=`Prevalece a matriz.</span>`;
+      }else if(additionalMax>rd.matrixIdx){
+        referralSummary+=`Prevalece o critério adicional.</span>`;
+      }else{
+        referralSummary+=`Matriz e critério adicional coincidem.</span>`;
+      }
+    }else{
+      referralSummary+=` <span class="small">Determinada pela matriz TFGe + ACR + idade.</span>`;
+    }
+    referralSummary+=`<br><span class="small">O KFRE é complementar e não determina a prioridade da referenciação.</span></p>`;
+    summary.push(referralSummary);
+  }
+  if(rd.age>80 && (rd.matrixIdx===1 || rd.matrixIdx===2) && !(rd.emergencyCriteria&&rd.emergencyCriteria.length)){
+    summary.push('<p><strong>Nota:</strong> em pessoas >80 anos com dependência importante, demência avançada ou fragilidade elevada, ponderar benefício da referenciação face ao estado basal, sem ignorar critérios de alarme.</p>');
+  }
+}else if(egfr<15){
+  summary.push('<p><strong>Referenciação/seguimento:</strong> assegurar seguimento nefrológico e planeamento de TSFR conforme trajetória, complicações, estado funcional e preferências.</p>');
+}
+get('clinicalSummary').innerHTML=summary.join('');
+get('summarySection').classList.remove('hidden');
+get('checklist').innerHTML='';get('checklistSection')?.classList.add('hidden');
+get('evidence').innerHTML=`<div class="source"><strong>Estimativa da TFGe a partir da creatinina:</strong> Inker LA et al. New Creatinine- and Cystatin C-Based Equations to Estimate GFR without Race. <em>N Engl J Med</em>. 2021;385:1737–1749. Equação CKD-EPI 2021 baseada na creatinina, sem coeficiente racial; a estimativa usa creatinina sérica, idade e sexo e é apresentada arredondada à unidade. Consultar também o NIDDK, <em>eGFR Equations for Adults</em>.</div><div class="source"><strong>Doença renal crónica:</strong> KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease.</div><div class="source"><strong>Diabetes e doença renal:</strong> KDIGO 2022 Clinical Practice Guideline for Diabetes Management in Chronic Kidney Disease.</div><div class="source"><strong>Diabetes — recomendações terapêuticas:</strong> American Diabetes Association Professional Practice Committee. Standards of Care in Diabetes—2026. <em>Diabetes Care</em>. 2026.</div><div class="source"><strong>Doença poliquística renal autossómica dominante:</strong> KDIGO 2025 Clinical Practice Guideline for the Evaluation, Management, and Treatment of Autosomal Dominant Polycystic Kidney Disease.</div><div class="source"><strong>Risco de falência renal (KFRE):</strong> Tangri N et al. A Predictive Model for Progression of Chronic Kidney Disease to Kidney Failure. <em>JAMA</em>. 2011;305(15):1553–1559; Tangri N et al. Multinational Assessment of Accuracy of Equations for Predicting Risk of Kidney Failure. <em>JAMA</em>. 2016;315(2):164–174.</div><div class="source"><strong>iSGLT2 na DRC:</strong> Heerspink HJL et al. Dapagliflozin in Patients with Chronic Kidney Disease (DAPA-CKD). <em>N Engl J Med</em>. 2020;383:1436–1446; The EMPA-KIDNEY Collaborative Group. Empagliflozin in Patients with Chronic Kidney Disease. <em>N Engl J Med</em>. 2023;388:117–127.</div><div class="source"><strong>Finerenona na DRC associada à DM2:</strong> Bakris GL et al. Effect of Finerenone on Chronic Kidney Disease Outcomes in Type 2 Diabetes (FIDELIO-DKD). <em>N Engl J Med</em>. 2020;383:2219–2229.</div><div class="source"><strong>Agonista GLP-1 na DRC associada à DM2:</strong> Perkovic V et al. Effects of Semaglutide on Chronic Kidney Disease in Patients with Type 2 Diabetes (FLOW). <em>N Engl J Med</em>. 2024;391:109–121.</div><div class="source"><strong>Referenciação:</strong> critérios locais do Serviço de Nefrologia da ULS Arrábida, conforme matriz e orientações internas incorporadas na aplicação.</div>`;
+applyManualUrgentCriteria();
+}
+['renalModeEgfr','renalModeCreatinine'].forEach(id=>get(id)?.addEventListener('change',updateRenalInputMode));
+['creatinine','creatinineUnit','age','sex'].forEach(id=>get(id)?.addEventListener('input',updateEgfrEstimate));
+get('sex')?.addEventListener('change',updateEgfrEstimate);
+['refAlbuminuria700','refAlbuminuria3000'].forEach(id=>get(id)?.addEventListener('change',e=>{e.currentTarget.dataset.manualSelected=e.currentTarget.checked?'true':'false';}));
+updateRenalInputMode();
+
+function resetForm(){['egfr','acr','age','k','creatinine'].forEach(id=>get(id).value='');get('creatinineUnit').value='mgdl';get('renalModeEgfr').checked=true;updateRenalInputMode();get('sex').value='';updateEgfrEstimate();get('kfreCalibration').value='non-na';['dm1','dm2','hf','ascvd','htn','obesity','sglt2','raas','finer','statin','glp1','refRapidEgfr','refHemaProtein','refMicroHematuria','refNormoglyGlyco','refAminoaciduria','refCystinuria','refHydroStable','refHydroUrgent','refCysticDisease','refNephrocalcinosis','refHereditary','refStoneRecurrent','refStoneSolitary','refStoneObstructive','refResistantHTN','refYoungHTN','refHTNHypoK','refHTNCrRise','refHTNAbdBruit','refMalignantHTN','refAlbuminuria700','refAlbuminuria3000','manualUrgentUremic','manualUrgentFluid','manualUrgentPyelo','manualUrgentAKI','manualUrgentElectrolyte','manualUrgentStone','manualUrgentHTN'].forEach(id=>{get(id).checked=false;get(id).dataset.manualSelected='false'});get('other-referral-panel')?.removeAttribute('open');get('referralTitle').textContent='🩺 Referenciação segundo critérios do Serviço de Nefrologia da ULS Arrábida';get('emergencyTop')?.classList.add('hidden');get('emergencyTop').innerHTML='';get('stage').textContent='—';get('classificationCaveat').classList.add('hidden');get('heroSub').textContent='Introduza os dados para classificar a DRC';get('riskPills').innerHTML='';get('urgent').classList.add('hidden');get('recommendations').innerHTML='';get('therapyTitle').classList.add('hidden');get('initialMessage').classList.remove('hidden');get('resultsContent').classList.add('hidden');get('referralSection').classList.add('hidden');get('summarySection').classList.add('hidden');get('clinicalSummary').innerHTML=''}
+</script>
+</body>
+</html>
