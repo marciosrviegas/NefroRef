@@ -782,11 +782,18 @@ function applyManualUrgentCriteria(){
   top.className='recommend very';
   top.innerHTML='<h3>🚨 Avaliação urgente no Serviço de Urgência</h3>'
     +'<p><strong>Critério(s) identificado(s):</strong> '+reasons.map(esc).join('; ')+'.</p>'
-    +'<p style="margin-top:7px;font-size:11px"><strong>A avaliação hospitalar urgente tem prioridade.</strong> As recomendações terapêuticas não urgentes e a referenciação nefrológica programada foram omitidas nesta avaliação, para não competir com a necessidade de avaliação urgente. Após estabilização clínica, repetir a avaliação na Drive CKD com dados atualizados.</p>';
+    +'<p style="margin-top:7px;font-size:12px"><strong>Prioridade: avaliação hospitalar urgente.</strong> A abordagem da situação aguda tem prioridade nesta fase. A classificação renal, a avaliação do risco de progressão, as recomendações terapêuticas não urgentes e a referenciação nefrológica programada ficam suspensas nesta avaliação.</p>'
+    +'<p style="margin-top:7px;font-size:12px">Após estabilização clínica e resolução da situação aguda, repetir a avaliação na Drive CKD com dados atualizados.</p>';
   get('referralSection').classList.add('hidden');
   get('therapyTitle').classList.add('hidden');
   get('urgent').classList.add('hidden');
-  get('recommendations').innerHTML='<div class="recommend red"><h3>Prioridade clínica · avaliação urgente</h3><p>As recomendações terapêuticas não urgentes foram omitidas nesta avaliação. Após estabilização clínica, repetir a avaliação com dados atualizados.</p></div>';
+  get('summarySection').classList.add('hidden');
+  get('kfre').classList.add('hidden');
+  document.querySelector('.result-hero')?.classList.add('hidden');
+  get('recommendations').innerHTML='';
+  get('checklistSection')?.classList.add('hidden');
+  get('evidence').innerHTML='';
+  top.scrollIntoView?.({behavior:'smooth',block:'start'});
 }
 
 function calculate(skipCount=false){
@@ -794,6 +801,8 @@ function calculate(skipCount=false){
   if(!skipCount)countEvaluation();
   // Cada clique em "Avaliar" inicia um cálculo novo a partir do estado atual dos campos.
   const emergencyTopReset=get('emergencyTop'); if(emergencyTopReset){emergencyTopReset.classList.add('hidden');emergencyTopReset.innerHTML='';emergencyTopReset.className='recommend very hidden';}
+  document.querySelector('.result-hero')?.classList.remove('hidden');
+  get('kfre').classList.remove('hidden');
   get('recommendations').innerHTML='';
   get('urgent').className='alert hidden';
   get('urgent').innerHTML='';
